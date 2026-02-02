@@ -1,0 +1,23 @@
+name: FastAPI Docker CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  docker-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: docker build -t fastapi-ci-test .
+
+      - name: Run container (smoke test)
+        run: |
+          docker run -d -p 8080:8080 --name fastapi-test fastapi-ci-test
+          sleep 5
+          docker ps
